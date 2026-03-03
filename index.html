@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ESOL SMART Target Generator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        /* Using Lexend font for better accessibility and readability */
+        @import url('https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700&display=swap');
+        
+        body { 
+            font-family: 'Lexend', sans-serif; 
+            -webkit-tap-highlight-color: transparent; 
+        }
+        
+        .glass-panel { 
+            background: white; 
+            border: 1px solid #e2e8f0; 
+        }
+        
+        .loading-shimmer {
+            background: linear-gradient(90deg, #f3f4f6 25%, #e5e7eb 50%, #f3f4f6 75%);
+            background-size: 200% 100%;
+            animation: shimmer 1.5s infinite;
+        }
+        
+        @keyframes shimmer { 
+            0% { background-position: 200% 0; } 
+            100% { background-position: -200% 0; } 
+        }
+
+        /* Ensure interactive elements have accessible touch targets */
+        button, select, textarea, input {
+            min-height: 44px;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 min-h-screen pb-12">
+
+    <!-- Header -->
+    <header class="bg-white border-b sticky top-0 z-20 shadow-sm">
+        <div class="max-w-6xl mx-auto px-4 py-4 flex justify-between items-center">
+            <div class="flex items-center space-x-3">
+                <div class="bg-indigo-600 text-white p-2 rounded-xl shadow-lg">
+                    <i class="fas fa-bullseye fa-lg"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl font-bold text-slate-800">ESOL SmartGen</h1>
+                    <p class="text-[10px] text-slate-500 font-bold uppercase tracking-widest">C&G 4692 • Exam Reality Mode</p>
+                </div>
+            </div>
+            <div id="statusIndicator" class="flex items-center space-x-2 text-xs font-bold text-indigo-600 bg-indigo-50 px-3 py-1.5 rounded-full border border-indigo-100">
+                <i class="fas fa-check-circle"></i>
+                <span>E1 - L1 Fully Integrated</span>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-4 py-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            
+            <!-- Parameters Sidebar -->
+            <div class="lg:col-span-4 space-y-6">
+                <div class="glass-panel p-6 rounded-3xl shadow-sm space-y-5">
+                    <h2 class="text-sm font-black text-slate-400 uppercase tracking-widest">Configuration</h2>
+                    
+                    <div class="space-y-2">
+                        <label class="text-xs font-bold text-slate-600">Perspective</label>
+                        <div class="flex p-1 bg-slate-100 rounded-xl">
+                            <button onclick="setPersp('first')" id="btn-first" class="p-toggle flex-1 py-2 text-[10px] font-bold rounded-lg transition-all bg-white shadow-sm text-indigo-600">"I will..."</button>
+                            <button onclick="setPersp('third')" id="btn-third" class="p-toggle flex-1 py-2 text-[10px] font-bold rounded-lg transition-all text-slate-500">"Learner..."</button>
+                            <button onclick="setPersp('goal')" id="btn-goal" class="p-toggle flex-1 py-2 text-[10px] font-bold rounded-lg transition-all text-slate-500">"To be..."</button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="space-y-2">
+                            <label class="text-xs font-bold text-slate-600">Level</label>
+                            <select id="levelSelect" onchange="updateView()" class="w-full bg-slate-50 border border-slate-200 rounded-xl py-2 px-3 text-sm focus:ring-2 focus:ring-indigo-500 outline-none font-medium">
+                                <option value="E1">Entry 1</option>
+                                <option value="E2">Entry 2</option>
+                                <option value="E3">Entry 3</option>
+                                <option value="L1" selected>Level 1</option>
+                            </select>
+                        </div>
+                        <div class="space-y-2">
+                            <label class="text-xs font-bold text-slate-600">Skill</label>
+                            <select id="skillSelect" onchange="updateView()" class="w-full bg-slate-50 border border-slate-200 rounded-xl py-2 px-3 text-sm focus:ring-2 focus:ring-indigo-500 outline-none font-medium">
+                                <option value="Writing">Writing (Unit 102)</option>
+                                <option value="Speaking">Speaking (Unit 103)</option>
+                                <option value="Reading">Reading (Unit 101)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Dynamic Topic Input -->
+                    <div id="topicContainer" class="space-y-2">
+                        <label class="text-xs font-bold text-slate-600">Chosen Topic/Theme</label>
+                        <input type="text" id="topicInput" class="w-full bg-slate-50 border border-slate-200 rounded-xl py-2 px-4 text-sm focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="e.g. Volunteering, Work, Shopping...">
+                    </div>
+
+                    <div class="space-y-2">
+                        <label class="text-xs font-bold text-slate-600">Teacher Observation</label>
+                        <textarea id="obsInput" rows="3" class="w-full bg-slate-50 border border-slate-200 rounded-xl py-2 px-4 text-sm focus:ring-2 focus:ring-indigo-500 outline-none placeholder:text-slate-400" placeholder="e.g. Needs to use formal register or struggles with complex sentences..."></textarea>
+                    </div>
+
+                    <button id="genBtn" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-4 rounded-2xl shadow-lg shadow-indigo-100 transition-all flex items-center justify-center space-x-3 active:scale-95">
+                        <i class="fas fa-wand-magic-sparkles"></i>
+                        <span>Generate SMART Target</span>
+                    </button>
+                </div>
+
+                <!-- Knowledge Preview Panel -->
+                <div id="knowledgePanel" class="p-6 bg-white border border-slate-200 rounded-3xl shadow-sm">
+                    <h3 class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-4 flex items-center">
+                        <i class="fas fa-clipboard-list mr-2 text-indigo-500"></i> Exam Task Focus
+                    </h3>
+                    <div id="criteriaList" class="space-y-3">
+                        <!-- Dynamic Injection -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Result Main Column -->
+            <div class="lg:col-span-8 space-y-6">
+                <div id="resultCard" class="glass-panel min-h-[600px] rounded-[2.5rem] shadow-sm p-10 flex flex-col transition-all text-left">
+                    
+                    <!-- Welcome -->
+                    <div id="welcomeView" class="my-auto text-center space-y-6">
+                        <div class="w-24 h-24 bg-indigo-50 text-indigo-600 rounded-3xl flex items-center justify-center mx-auto">
+                            <i class="fas fa-check-double fa-3x"></i>
+                        </div>
+                        <div class="space-y-2">
+                            <h2 class="text-3xl font-bold text-slate-800 tracking-tight text-center">Full SMART Target Builder</h2>
+                            <p class="text-slate-500 max-w-sm mx-auto text-center">Targets are generated with explicit timeframes and measurable outcomes to meet internal quality and audit standards.</p>
+                        </div>
+                    </div>
+
+                    <!-- Loading -->
+                    <div id="loadingView" class="hidden my-auto text-center space-y-8">
+                        <div class="flex justify-center items-center space-x-4">
+                            <div class="w-4 h-4 bg-indigo-600 rounded-full animate-bounce"></div>
+                            <span class="text-xl font-bold text-indigo-900">Formatting SMART Target...</span>
+                        </div>
+                    </div>
+
+                    <!-- Output -->
+                    <div id="outputView" class="hidden flex-1 flex flex-col space-y-8">
+                        <div class="flex justify-between items-center">
+                            <span id="levelLabel" class="px-3 py-1 bg-indigo-600 text-white text-[10px] font-black rounded-lg uppercase tracking-widest">SMART Prep</span>
+                            <button onclick="copyTarget()" class="text-slate-400 hover:text-indigo-600 transition-all p-2 bg-slate-50 rounded-lg">
+                                <i id="copyIcon" class="fas fa-copy fa-lg"></i>
+                            </button>
+                        </div>
+
+                        <div class="bg-indigo-50 border-2 border-indigo-100 rounded-[2rem] p-8">
+                            <p id="targetOutput" class="text-2xl font-semibold text-indigo-900 leading-relaxed italic"></p>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                            <div class="space-y-4">
+                                <h4 class="text-xs font-black text-slate-400 uppercase tracking-widest flex items-center">
+                                    <i class="fas fa-clipboard-check mr-2 text-emerald-500"></i> SMART Breakdown
+                                </h4>
+                                <div id="smartChecklist" class="space-y-3"></div>
+                            </div>
+                            <div class="space-y-4">
+                                <h4 class="text-xs font-black text-slate-400 uppercase tracking-widest flex items-center">
+                                    <i class="fas fa-link mr-2 text-indigo-500"></i> Exam Alignment
+                                </h4>
+                                <div id="mappingBox" class="p-6 bg-white border border-slate-100 rounded-3xl shadow-sm">
+                                    <p id="mapText" class="text-sm text-slate-700 font-bold mb-3"></p>
+                                    <div id="grammarTags" class="flex flex-wrap gap-2"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const apiKey = "";
+        let currentPersp = 'first';
+
+        const EXAM_DATA = {
+            E1: {
+                writing: { unit: "012", tasks: [{code:"Part 1", human:"Grammar/SVO"}, {code:"Part 2", human:"Form Filling"}, {code:"Part 3", human:"Writing Task 3"}] },
+                speaking: { unit: "013", tasks: [{code:"Part 1", human:"Listen/Write"}, {code:"Part 2", human:"Presentation"}, {code:"Part 3", human:"Discussion"}] },
+                reading: { unit: "011", tasks: [{code:"Task 1", human:"Narrative/Gist"}, {code:"Task 2", human:"Signs/Symbols"}, {code:"Task 3", human:"Alphabet Order"}] }
+            },
+            E2: {
+                writing: {
+                    unit: "022",
+                    tasks: [
+                        { code: "Part 1", human: "Grammar (Compound sentences, tenses)" },
+                        { code: "Part 2", human: "Complete a form" },
+                        { code: "Part 3", human: "Writing Task 3 (30-50 words)" }
+                    ],
+                    grammar: ["Conjunctions (and, but, or, as, because)", "Adjectives (order)", "Past simple regular/irregular", "Present continuous for future", "Proper nouns"],
+                    vocabulary: ["Descriptive words", "Connectives"]
+                },
+                speaking: {
+                    unit: "023",
+                    tasks: [
+                        { code: "Part 1", human: "Listen for gist and detail" },
+                        { code: "Part 2", human: "Short account/presentation" },
+                        { code: "Part 3", human: "Discussion (Opinions/Feelings/Likes)" }
+                    ],
+                    grammar: ["Past Simple", "Present Continuous", "Modals (Can/Could, Must/Have to)", "Adverbs of frequency"],
+                    vocabulary: ["Opinion starters", "Travel/Travel info"]
+                },
+                reading: {
+                    unit: "021",
+                    tasks: [
+                        { code: "Task 1", human: "Trace main events (chronological)" },
+                        { code: "Task 2", human: "Identify purpose/sources of info" },
+                        { code: "Task 3", human: "Alphabetical order/Dictionary" }
+                    ],
+                    grammar: ["Adverbials (next, then)", "High-frequency words"],
+                    vocabulary: ["Signs/Symbols", "Dictionary keywords"]
+                }
+            },
+            E3: {
+                writing: {
+                    unit: "032",
+                    tasks: [
+                        { code: "Act. 1", human: "Grammar (Sentence completion, word order, punctuation, cloze)" },
+                        { code: "Act. 2", human: "Complete a functional form" },
+                        { code: "Act. 3", human: "Writing Task 3 (Min. 3 paragraphs + Planning required)" }
+                    ],
+                    grammar: ["Complex sentences (while, when, although, because, since)", "Relative clauses (who, which, that)", "Paragraph organisation (3+ paragraphs)", "Planning techniques (Mindmaps/Spidergrams/Bullets)", "Reporting speech", "Indirect questions"],
+                    vocabulary: ["Formal/Informal register", "Linkers (therefore, however)", "Connectives of result/reason"]
+                },
+                speaking: {
+                    unit: "033",
+                    tasks: [
+                        { code: "Part 1", human: "Listen for detail & identify relevant info" },
+                        { code: "Part 2", human: "Talk + Questions" },
+                        { code: "Part 3", human: "Discussion (Justify opinion & respect turn-taking)" }
+                    ],
+                    grammar: ["Present perfect (for/since)", "Past continuous", "Modals (should, may, might)", "Zero conditional", "Used to"],
+                    vocabulary: ["Opinion justification", "Clarification phrases"]
+                },
+                reading: {
+                    unit: "031",
+                    tasks: [
+                        { code: "Task 1", human: "Trace main events across paragraphs" },
+                        { code: "Task 2", human: "Scan for specific detail & main ideas" },
+                        { code: "Task 3", human: "Dictionary/Alphabetical order (2nd letter)" }
+                    ],
+                    grammar: ["Contextual meaning", "Implicit meaning", "Text organisational features"],
+                    vocabulary: ["Specialist key words", "Synonyms"]
+                }
+            },
+            L1: {
+                writing: {
+                    unit: "102",
+                    tasks: [
+                        { code: "Act. 1", human: "Grammar (Punctuation, Word transformation, Sentence completion)" },
+                        { code: "Act. 2", human: "Writing Task 2 (Min. 3 paragraphs + Mandatory Planning)" },
+                        { code: "Act. 3", human: "Writing Task 3 (Min. 3 paragraphs + Mandatory Planning)" }
+                    ],
+                    grammar: ["Past perfect", "Modals: ought to", "Gerunds / Participial clauses (-ing)", "Complex sentences (multiple subordinate clauses)", "Passive voice (present/past)", "Causative have/get", "Conditionals (if/unless)", "Present perfect continuous"],
+                    vocabulary: ["Formal register/vocabulary", "Connectives: however, despite, furthermore, consequently, nevertheless", "Collocations", "Word roots/derivations"]
+                },
+                speaking: {
+                    unit: "103",
+                    tasks: [
+                        { code: "Act. 1", human: "Listening (Gist and specific detail in extended texts)" },
+                        { code: "Act. 2", human: "Formal Talk (Logical sequence, developed ideas)" },
+                        { code: "Act. 3", human: "Discussion (Persuasion, negotiation, shared understanding)" }
+                    ],
+                    grammar: ["Modals of past obligation (should have)", "Modals of possibility (might have)", "Degrees of possibility (probably, certainly)", "Indirect questions (if/whether)"],
+                    vocabulary: ["Negotiation phrases", "Feedback strategies", "Topic-specific vocabulary"]
+                },
+                reading: {
+                    unit: "101",
+                    tasks: [
+                        { code: "Task 1", human: "Trace events & main points in complex texts" },
+                        { code: "Task 2", human: "Recognise purpose & infer meaning (non-explicit)" },
+                        { code: "Task 3", human: "Use organisational features (menus, tabs, index)" }
+                    ],
+                    grammar: ["Inferential meaning", "Advanced punctuation (colons, semicolons, brackets)", "Word roots/derivations"],
+                    vocabulary: ["Reference material sources", "Contextual synonyms"]
+                }
+            }
+        };
+
+        function setPersp(p) {
+            currentPersp = p;
+            document.querySelectorAll('.p-toggle').forEach(el => {
+                el.classList.remove('bg-white', 'shadow-sm', 'text-indigo-600');
+                el.classList.add('text-slate-500');
+            });
+            const active = document.getElementById('btn-' + p);
+            active.classList.add('bg-white', 'shadow-sm', 'text-indigo-600');
+            active.classList.remove('text-slate-500');
+        }
+
+        function updateView() {
+            const level = document.getElementById('levelSelect').value;
+            const skill = document.getElementById('skillSelect').value.toLowerCase();
+            const list = document.getElementById('criteriaList');
+            const topicContainer = document.getElementById('topicContainer');
+            const topicInput = document.getElementById('topicInput');
+            
+            topicContainer.style.display = (skill === 'speaking' || skill === 'writing') ? 'block' : 'none';
+            if (level === 'L1' && topicInput.value === "") {
+                topicInput.value = "Volunteering";
+            }
+
+            if (!EXAM_DATA[level] || !EXAM_DATA[level][skill]) {
+                list.innerHTML = `<p class="text-xs text-slate-400 italic text-left">Data pending...</p>`;
+                return;
+            }
+
+            const data = EXAM_DATA[level][skill];
+            list.innerHTML = `
+                <div class="space-y-4 text-left">
+                    <div>
+                        <p class="text-[9px] font-black text-slate-400 uppercase mb-2 tracking-tighter">Exam Reality Tasks (${level})</p>
+                        <div class="space-y-1">
+                            ${data.tasks.map(t => `
+                                <div class="flex items-center space-x-2 bg-indigo-50 px-2 py-1.5 rounded-lg border border-indigo-100">
+                                    <span class="text-[8px] font-black text-indigo-400 w-12 shrink-0">${t.code}</span>
+                                    <span class="text-[10px] font-bold text-indigo-700 leading-tight">${t.human}</span>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                    <div>
+                        <p class="text-[9px] font-black text-slate-400 uppercase mb-2 tracking-tighter">Foundation ${level} Structures</p>
+                        <div class="flex flex-wrap gap-1">
+                            ${data.grammar.map(g => `<span class="bg-slate-50 text-slate-500 px-2 py-1 rounded-md text-[9px] font-bold border border-slate-200">${g}</span>`).join('')}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        async function generate() {
+            const level = document.getElementById('levelSelect').value;
+            const skill = document.getElementById('skillSelect').value;
+            const observation = document.getElementById('obsInput').value;
+            const topic = document.getElementById('topicInput').value;
+
+            if (!observation.trim()) return;
+
+            document.getElementById('welcomeView').classList.add('hidden');
+            document.getElementById('outputView').classList.add('hidden');
+            document.getElementById('loadingView').classList.remove('hidden');
+
+            const currentData = EXAM_DATA[level]?.[skill.toLowerCase()] || {};
+
+            const systemPrompt = `You are a Lead ESOL Assessor for City & Guilds in the UK. 
+            Use British English spelling (e.g., organisation, programme, favourite).
+            Use high-quality academic language suitable for ESOL teachers.
+            
+            TASK: Generate ONE SMART target for an ${level} learner based on REAL exam tasks to meet internal quality and audit standards.
+            
+            LEVEL 1 REALITY:
+            - Writing Activity 1: Grammar (Punctuation, Word Transformation, Sentence Completion).
+            - Writing Task 2 & 3: Two longer writing tasks. Each MUST be planned and use a MINIMUM of 3 paragraphs.
+            - Grammar L1: Must use a range of L1 grammar (Past Perfect, ought to, Gerunds/Participial clauses, Passive, Conditionals, etc.).
+            - Discourse Markers: Encourage specific use of markers like 'furthermore', 'consequently', 'on the other hand', 'nevertheless'.
+            - Speaking Activity 1: Listening tasks.
+            - Speaking Activity 2: Formal Talk (Logical sequence, developed points).
+            - Speaking Activity 3: Discussion (Negotiation, persuasion).
+            
+            TERMINOLOGY: Do NOT use the word 'composition'. Use 'Writing Task 2' and 'Writing Task 3'.
+
+            STRICT SMART RULES:
+            1. PERSPECTIVE: Start with "${currentPersp === 'first' ? 'I will' : currentPersp === 'third' ? 'The learner will' : 'To be able to'}".
+            2. MEASURABLE: Must include success metrics (e.g., "in 3 out of 4 samples", "with 90% accuracy", "using a minimum of 3 paragraphs with clear planning").
+            3. TIME-BOUND: Must include timeframe (e.g., "By the end of this term").
+            4. FOCUS ON PASS CRITERIA: For Writing Task 2 & 3, prioritise planning evidence (Mindmaps, Spidergrams, or Keyword Bullet points) and the 3-paragraph structure.
+
+            JSON FORMAT:
+            {
+                "target": "Full target text (must include timeframe and measurement)",
+                "smart": { "Specific": "...", "Measurable": "...", "Achievable": "...", "Relevant": "...", "Timebound": "..." },
+                "mapping": "Specific Activity mapping",
+                "structures": ["Grammar/Planning focus"]
+            }`;
+
+            try {
+                const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        contents: [{ parts: [{ text: `Level: ${level}. Weakness: ${observation}. Topic: ${topic}` }] }],
+                        systemInstruction: { parts: [{ text: systemPrompt }] },
+                        generationConfig: { responseMimeType: "application/json" }
+                    })
+                });
+
+                const data = await response.json();
+                const result = JSON.parse(data.candidates[0].content.parts[0].text);
+                renderResult(result, skill, level);
+            } catch (err) {
+                console.error(err);
+                alert("Error connecting to AI.");
+                resetUI();
+            }
+        }
+
+        function renderResult(data, skill, level) {
+            document.getElementById('loadingView').classList.add('hidden');
+            document.getElementById('outputView').classList.remove('hidden');
+            document.getElementById('targetOutput').innerText = data.target;
+            document.getElementById('mapText').innerText = data.mapping;
+            document.getElementById('levelLabel').innerText = `${level} SMART Target`;
+
+            const checklist = document.getElementById('smartChecklist');
+            checklist.innerHTML = '';
+            const smartLabels = {'Specific':'S','Measurable':'M','Achievable':'A','Relevant':'R','Timebound':'T'};
+            Object.entries(data.smart).forEach(([key, val]) => {
+                const label = smartLabels[key] || key.charAt(0);
+                const item = document.createElement('div');
+                item.className = "flex items-start space-x-3 bg-white p-3 rounded-2xl border border-slate-100 shadow-sm";
+                item.innerHTML = `<span class="bg-indigo-600 text-white font-black w-6 h-6 flex items-center justify-center rounded-lg text-[10px] shrink-0">${label}</span> 
+                    <div class="flex flex-col"><span class="text-[9px] font-bold text-slate-400 uppercase mb-1">${key}</span>
+                    <p class="text-xs text-slate-600 font-medium leading-tight">${val}</p></div>`;
+                checklist.appendChild(item);
+            });
+            document.getElementById('grammarTags').innerHTML = data.structures.map(s => `<span class="bg-indigo-50 px-3 py-1 rounded-full border border-indigo-100 text-[10px] font-bold text-indigo-600">${s}</span>`).join('');
+        }
+
+        function resetUI() {
+            document.getElementById('loadingView').classList.add('hidden');
+            document.getElementById('outputView').classList.add('hidden');
+            document.getElementById('welcomeView').classList.remove('hidden');
+        }
+
+        function copyTarget() {
+            const text = document.getElementById('targetOutput').innerText;
+            const el = document.createElement('textarea');
+            el.value = text; document.body.appendChild(el); el.select();
+            document.execCommand('copy'); document.body.removeChild(el);
+            const icon = document.getElementById('copyIcon'); icon.className = "fas fa-check text-green-500";
+            setTimeout(() => icon.className = "fas fa-copy", 2000);
+        }
+
+        document.getElementById('genBtn').addEventListener('click', generate);
+        updateView();
+    </script>
+</body>
+</html>
